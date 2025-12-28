@@ -1,0 +1,6 @@
+com/spring/aop/model/User.class
+com/spring/aop/AopApplication.class
+com/spring/aop/aspect/LoggingAspect.class
+com/spring/aop/service/UserService.class
+com/spring/aop/controller/UserController.class
+com/spring/aop/bootstrap/DataLoader.class
