@@ -12,6 +12,8 @@ import lombok.extern.slf4j.Slf4j;
 import java.util.Arrays;
 import java.util.stream.Collectors;
 
+import org.aspectj.lang.reflect.MethodSignature;
+
 @Aspect
 @Component
 @Slf4j
@@ -32,12 +34,26 @@ public class LoggingAspect {
     }
 
     private void logDetails(JoinPoint joinPoint, boolean isBefore) {
-        String methodName = joinPoint.getSignature().getName();
-        String className = joinPoint.getSignature().getDeclaringType().getSimpleName();
-        String args = Arrays.stream(joinPoint.getArgs())
-                .map(String::valueOf)
-                .collect(Collectors.joining(", "));
+        MethodSignature signature = (MethodSignature) joinPoint.getSignature();
+        String methodName = signature.getName();
+        String className = signature.getDeclaringType().getSimpleName();
+        
+        String[] paramNames = signature.getParameterNames();
+        Object[] args = joinPoint.getArgs();
+        
+        StringBuilder argsLog = new StringBuilder();
+        if (paramNames != null && args != null) {
+            for (int i = 0; i < args.length; i++) {
+                if (i > 0) argsLog.append(", ");
+                argsLog.append(paramNames[i]).append(" - ").append(args[i]);
+            }
+        } else {
+             argsLog.append(Arrays.stream(args).map(Object::toString).collect(Collectors.joining(", ")));
+        }
 
-        log.info("{} - {} of {} with arguments: {}", isBefore ? "Before" : "After", methodName, className, args);
+        String delimiter = "=================================================";
+        String action = isBefore ? "Entering" : "Exiting";
+        
+        log.info("\n{}\n{} {} of {}\nArguments: {}\n{}", delimiter, action, methodName, className, argsLog, delimiter);
     }
 }
